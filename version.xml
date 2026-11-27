@@ -14,8 +14,16 @@
 <version>
     <application>mathJaxRender</application>
     <type>plugins.generic</type>
-    <release>1.1.0.12</release>
-    <date>2026-10-11</date>
+    <release>1.1.0.13</release>
+    <date>2026-11-27</date>
     <lazy-load>1</lazy-load>
     <class>MathJaxRenderPlugin</class>
+    <!--
+      The OJS line this package is for: OJS 3.3. OJS itself does not read this
+      element; it is for installers and people. On OJS 3.4 or 3.5, index.php
+      keeps the plugin off, so a wrong install does not break the site.
+    -->
+    <compatibility application="ojs2">
+        <version>3.3.0.x</version>
+    </compatibility>
 </version>

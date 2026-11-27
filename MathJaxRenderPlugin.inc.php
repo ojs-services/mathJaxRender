@@ -32,14 +32,26 @@ class MathJaxRenderPlugin extends GenericPlugin {
 		'areaBackend' => false,
 	);
 
+	/** This plugin's locale keys start with this */
+	const LOCALE_PREFIX = 'plugins.generic.mathJaxRender.';
+
 	/** @var boolean Whether an HTML galley output capture is in progress */
 	var $_galleyBufferActive = false;
+
+	/** @var boolean The English fallback is registered once per request */
+	private static $_englishFallbackRegistered = false;
 
 	/**
 	 * @copydoc Plugin::register()
 	 */
 	function register($category, $path, $mainContextId = null) {
 		$success = parent::register($category, $path, $mainContextId);
+		// Before any "enabled" check: the plugin list shows the name even when
+		// the plugin is off.
+		if ($success && Config::getVar('general', 'installed')) {
+			$this->_refreshLocaleCache();
+			$this->_registerEnglishFallback();
+		}
 		if (!Config::getVar('general', 'installed') || defined('RUNNING_UPGRADE')) return $success;
 		if ($success && $this->getEnabled($mainContextId)) {
 			HookRegistry::register('TemplateManager::display', array($this, 'injectMathJax'));
@@ -53,6 +65,65 @@ class MathJaxRenderPlugin extends GenericPlugin {
 			HookRegistry::register('HtmlArticleGalleyPlugin::articleDownloadFinished', array($this, 'finishGalleyOutputBuffer'));
 		}
 		return $success;
+	}
+
+	/**
+	 * English fallback for this plugin's own texts: OJS 3.3 shows ##key## for a
+	 * language the plugin does not ship. Only keys with this plugin's prefix are
+	 * answered, and the English file is read directly instead of being registered
+	 * for the language, so OJS's own translations are never replaced.
+	 */
+	function _registerEnglishFallback() {
+		if (self::$_englishFallbackRegistered) return;
+		self::$_englishFallbackRegistered = true;
+		$englishPath = $this->getPluginPath() . '/locale/en_US/locale.po';
+		HookRegistry::register('PKPLocale::translate', function ($hookName, $args) use ($englishPath) {
+			$key = (string) $args[0];
+			$locale = (string) $args[2];
+			$value = &$args[4];
+			if ($locale === 'en_US' || strpos($key, MathJaxRenderPlugin::LOCALE_PREFIX) !== 0) return false;
+			static $english = null;
+			if ($english === null) {
+				import('lib.pkp.classes.i18n.LocaleFile');
+				$english = new LocaleFile('en_US', $englishPath);
+			}
+			$text = $english->isValid() ? $english->translate($key, (array) $args[1]) : null;
+			if ($text === null) return false; // not in English either: stays ##key##
+			$value = $text;
+			return true;
+		});
+	}
+
+	/**
+	 * OJS 3.3 rebuilds its compiled copy of a locale file only when the .po file
+	 * is newer than the copy. Files from a release package carry the time the
+	 * package was built, so after an upgrade the old copy could stay in use.
+	 * When this plugin's locale files change (size or time), delete the compiled
+	 * copies of these files only.
+	 */
+	function _refreshLocaleCache() {
+		static $checked = false;
+		if ($checked) return;
+		$checked = true;
+
+		$dir = $this->getPluginPath() . '/locale';
+		$files = array();
+		foreach ((array) @scandir($dir) as $locale) {
+			// The same path string Plugin::getLocaleFilename() builds, hence the
+			// same cache name.
+			if ($locale !== '.' && $locale !== '..' && is_file("$dir/$locale/locale.po")) $files[] = "$dir/$locale/locale.po";
+		}
+		$signature = '';
+		foreach ($files as $file) $signature .= $file . ':' . filesize($file) . ':' . filemtime($file) . ';';
+		$signature = md5($signature);
+
+		import('lib.pkp.classes.cache.CacheManager');
+		$cacheDir = CacheManager::getFileCachePath();
+		$marker = $cacheDir . DIRECTORY_SEPARATOR . 'mathJaxRender' . DIRECTORY_SEPARATOR . 'locale-files.txt';
+		if (@file_get_contents($marker) === $signature) return;
+		foreach ($files as $file) @unlink($cacheDir . DIRECTORY_SEPARATOR . 'fc-locale-' . md5($file) . '.php');
+		if (!is_dir(dirname($marker))) @mkdir(dirname($marker), 0775, true);
+		@file_put_contents($marker, $signature);
 	}
 
 	/**
