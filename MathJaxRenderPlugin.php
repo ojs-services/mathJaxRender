@@ -19,6 +19,7 @@ use PKP\config\Config;
 use PKP\core\JSONMessage;
 use PKP\core\PKPApplication;
 use PKP\core\PKPPageRouter;
+use PKP\facades\Locale;
 use PKP\linkAction\LinkAction;
 use PKP\linkAction\request\AjaxModal;
 use PKP\plugins\GenericPlugin;
@@ -42,8 +43,14 @@ class MathJaxRenderPlugin extends GenericPlugin
         'areaBackend' => false,
     ];
 
+    /** This plugin's locale keys start with this */
+    public const LOCALE_PREFIX = 'plugins.generic.mathJaxRender.';
+
     /** @var bool Whether an HTML galley output capture is in progress */
     public $galleyBufferActive = false;
+
+    /** @var bool The English fallback is registered once per request */
+    private static $englishFallbackRegistered = false;
 
     /**
      * @copydoc Plugin::register()
@@ -51,6 +58,9 @@ class MathJaxRenderPlugin extends GenericPlugin
     public function register($category, $path, $mainContextId = null)
     {
         $success = parent::register($category, $path, $mainContextId);
+        // Before any "enabled" check: the plugin list shows the name even when
+        // the plugin is off.
+        $this->registerEnglishFallback();
         if (!Config::getVar('general', 'installed') || defined('RUNNING_UPGRADE')) {
             return $success;
         }
@@ -66,6 +76,35 @@ class MathJaxRenderPlugin extends GenericPlugin
             Hook::add('HtmlArticleGalleyPlugin::articleDownloadFinished', [$this, 'finishGalleyOutputBuffer']);
         }
         return $success;
+    }
+
+    /**
+     * English fallback for this plugin's own texts: OJS 3.4 and 3.5 show
+     * ##key## for a language the plugin does not ship. The hook runs only for
+     * missing keys, and only keys with this plugin's prefix are answered.
+     */
+    private function registerEnglishFallback(): void
+    {
+        if (self::$englishFallbackRegistered) {
+            return;
+        }
+        self::$englishFallbackRegistered = true;
+        Hook::add('Locale::translate', function (string $hookName, array $args): bool {
+            $value = &$args[0];
+            $key = (string) $args[1];
+            $locale = (string) $args[4];
+            if ($locale === 'en' || strpos($key, self::LOCALE_PREFIX) !== 0) {
+                return Hook::CONTINUE;
+            }
+            $english = $args[3] === null
+                ? Locale::get($key, (array) $args[2], 'en')
+                : Locale::choice($key, (int) $args[3], (array) $args[2], 'en');
+            if (strpos($english, '##') === 0) {
+                return Hook::CONTINUE; // not in English either
+            }
+            $value = $english;
+            return Hook::ABORT;
+        });
     }
 
     /**

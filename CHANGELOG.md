@@ -2,6 +2,16 @@
 
 This branch supports **OJS 3.4 and 3.5**. OJS 3.3 is served by the 1.x releases.
 
+## 2.0.0.11 — 2026-11-27
+
+- Interface languages the plugin does not ship now show the English texts instead of raw
+  `##…##` keys, in the plugin list and the settings form.
+- Installed on OJS 3.3 by mistake, this package now stays inactive: the plugin list shows it as
+  "wrong package" and the site keeps working.
+- `version.xml` states the OJS lines the package is for (3.4 and 3.5).
+- Readme: updating and upgrading steps; Turkish menu names and the Turkish name of the HTML
+  Article Galley plugin corrected.
+
 ## 2.0.0.10 — 2026-10-11
 
 First public release.

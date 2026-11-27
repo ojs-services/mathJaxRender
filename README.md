@@ -32,6 +32,8 @@ Developed and maintained by **OJS Services** · GPL v3
   formats loaded when a reader switches the citation style in the *How to cite* box — is
   typeset automatically.
 - Per-journal settings; multi-journal installations can configure each journal independently.
+- **Interface languages.** The settings form and the plugin description come in English, Spanish
+  and Turkish. In any other interface language the English texts are shown.
 
 ## Screenshots
 
@@ -55,8 +57,8 @@ All pictures use demo data. The default theme is shown on OJS 3.4, the Atlas the
 
 | Plugin version | OJS, tested in full | OJS, also checked by the automated regression run | PHP (full tests) | Package |
 |---|---|---|---|---|
-| 1.x (1.1.0.12) | 3.3.0.22 | 3.3.0.16, 3.3.0.20, 3.3.0.21 | 7.4, 8.1 | `mathJaxRender-ojs3.3-1.1.0.12.tar.gz` |
-| 2.x (2.0.0.10) | 3.4.0.10, 3.5.0.5 | 3.4.0.3, 3.5.0.1, 3.5.0.3 | 3.4: 8.1, 8.2 — 3.5: 8.2 | `mathJaxRender-ojs3.4-3.5-2.0.0.10.tar.gz` |
+| 1.x (1.1.0.13) | 3.3.0.22 | 3.3.0.21 | 7.4, 8.1, 8.2 | `mathJaxRender-ojs3.3-1.1.0.13.tar.gz` |
+| 2.x (2.0.0.11) | 3.4.0.10, 3.5.0.5 | 3.4.0.3, 3.5.0.1, 3.5.0.3 | 3.4: 8.1, 8.2 — 3.5: 8.2 | `mathJaxRender-ojs3.4-3.5-2.0.0.11.tar.gz` |
 
 "Tested in full" means that formula rendering was checked page by page: article title, abstract,
 references, *How to cite* box, issue and search listings and HTML full texts. The automated
@@ -82,6 +84,11 @@ Installing through the plugin upload registers the plugin
 automatically. If you instead copy the directory manually (e.g. a git checkout), OJS will
 only load the plugin after it has been registered in the `versions` table — visiting
 *Website Settings → Plugins* once as an administrator takes care of that.
+
+## Updating the plugin
+
+In *Website Settings → Plugins*, open the row of **MathJax for OJS**, choose *Upgrade* and upload
+the newer package of the same line. Your settings are kept.
 
 ## Writing math in OJS
 
@@ -115,20 +122,25 @@ plugin's configuration preserves as a plain dollar sign.
 The two plugin versions are not interchangeable. When you upgrade a journal from OJS 3.3 to
 3.4 or 3.5:
 
-1. Upgrade OJS as usual.
+1. Upgrade OJS as usual. The 3.3 plugin does not run on OJS 3.4 or 3.5: from 1.1.0.13 on it
+   stays off there and the site keeps working, so formulas are not rendered until step 2.
+   (The older 1.1.0.12 still runs on OJS 3.4; on OJS 3.5 it cannot be loaded and the server
+   error log reports `Call to undefined function import()`.)
 2. Delete the old `plugins/generic/mathJaxRender` directory (the 1.x version) and install the
    2.x package in its place (*Upload A New Plugin*, or copy the directory from the package).
-   On OJS 3.5 the 1.x directory cannot be loaded — the server error log reports
-   `Call to undefined function import()` and no formulas are rendered. OJS 3.4 still loads it,
-   but it should be replaced as well.
 3. Your settings are kept: they are stored in the database under the same plugin name, and
    they were unchanged after the switch. Clear the OJS data caches afterwards.
+
+**Wrong package installed?** Each package works only on its own OJS line, and installed on the
+other one it leaves the site and `tools/upgrade.php check` working. On OJS 3.3 the 3.4–3.5
+package is listed as *MathJax for OJS (wrong package)* and does nothing; on OJS 3.4 and 3.5 the
+3.3 package does not appear in the plugin list. Delete the directory and install the right one.
 
 ## Troubleshooting
 
 - **Formulas do not appear after changing settings or enabling the plugin:** clear the OJS
-  data caches (`cache/t_compile/*` and `cache/fc-pluginSettings-*.php`) or use
-  *Administration → Clear Data Caches / Clear Template Cache*.
+  data caches (`cache/t_compile/*` and `cache/fc-pluginSettings-*.php`) or use the data cache
+  and template cache buttons on the *Administration* page.
 - **`<` and `>` disappear from formulas:** OJS sanitizes user-entered HTML with the
   `allowed_html` setting in `config.inc.php`. This plugin intentionally does **not** bypass
   core sanitization (security). If your journal needs raw `<`/`>` inside formulas, write

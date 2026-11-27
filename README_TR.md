@@ -32,6 +32,8 @@ LaTeX/TeX matematiğini OJS dergi sayfalarında [MathJax](https://www.mathjax.or
   *Nasıl atıf yapılır* kutusunda atıf biçimini değiştirdiğinde yüklenen biçimler — otomatik
   olarak dizilir.
 - Dergi bazlı ayarlar; çok dergili kurulumlarda her dergi bağımsız yapılandırılır.
+- **Arayüz dilleri.** Ayar formu ve eklenti açıklaması İngilizce, İspanyolca ve Türkçedir.
+  Başka bir arayüz dilinde İngilizce metinler gösterilir.
 
 ## Ekran görüntüleri
 
@@ -49,14 +51,15 @@ Tüm görüntüler demo verisiyle alınmıştır. Varsayılan tema OJS 3.4 üzer
 
 - **PHP:** OJS sürümünüzün gerektirdiği sürüm. Eklentinin denendiği sürümler *Uyumluluk*
   bölümünde listelenir.
-- HTML tam metinlerde matematik görüntülenmesini istiyorsanız *HTML Article Galley* eklentisi.
+- HTML tam metinlerde matematik görüntülenmesini istiyorsanız *HTML Article Galley* eklentisi
+  (Türkçe arayüzdeki adı *HTML Makale Dizgisi*).
 
 ## Uyumluluk
 
 | Eklenti sürümü | OJS, tam test | OJS, otomatik regresyon koşusuyla da denenen | PHP (tam testler) | Paket |
 |---|---|---|---|---|
-| 1.x (1.1.0.12) | 3.3.0.22 | 3.3.0.16, 3.3.0.20, 3.3.0.21 | 7.4, 8.1 | `mathJaxRender-ojs3.3-1.1.0.12.tar.gz` |
-| 2.x (2.0.0.10) | 3.4.0.10, 3.5.0.5 | 3.4.0.3, 3.5.0.1, 3.5.0.3 | 3.4: 8.1, 8.2 — 3.5: 8.2 | `mathJaxRender-ojs3.4-3.5-2.0.0.10.tar.gz` |
+| 1.x (1.1.0.13) | 3.3.0.22 | 3.3.0.21 | 7.4, 8.1, 8.2 | `mathJaxRender-ojs3.3-1.1.0.13.tar.gz` |
+| 2.x (2.0.0.11) | 3.4.0.10, 3.5.0.5 | 3.4.0.3, 3.5.0.1, 3.5.0.3 | 3.4: 8.1, 8.2 — 3.5: 8.2 | `mathJaxRender-ojs3.4-3.5-2.0.0.11.tar.gz` |
 
 "Tam test", formül çiziminin sayfa sayfa denendiği anlamına gelir: makale başlığı, öz, kaynakça,
 *Nasıl atıf yapılır* kutusu, sayı ve arama listeleri ve HTML tam metinler. Otomatik regresyon
@@ -70,7 +73,7 @@ bunlar `ojs-3.3` ve `ojs-3.4-3.5` dallarıdır. Düzeltmeler her ikisine de uygu
 
 1. MathJax yükleyen başka bir eklenti kuruluysa önce devre dışı bırakın ya da kaldırın: iki eklenti
    MathJax'i iki kez yükler.
-2. OJS'te *Web Sitesi Ayarları → Eklentiler → Yeni Eklenti Yükle* ile
+2. OJS'te *Web Sitesi → Eklentiler → Yeni Bir Eklenti Yükle* ile
    OJS sürümünüze uygun `mathJaxRender-ojs3.3-…` ya da `mathJaxRender-ojs3.4-3.5-…` paketini (bkz. *Uyumluluk*) yükleyin.
 3. *Genel Eklentiler* listesinde **MathJax for OJS**'i etkinleştirin.
 4. *Ayarlar*'dan etkin alanları, MathJax kaynağını ve sınırlayıcıları seçin.
@@ -79,8 +82,13 @@ bunlar `ojs-3.3` ve `ojs-3.4-3.5` dallarıdır. Düzeltmeler her ikisine de uygu
 
 Eklenti yükleme ekranı kaydı otomatik yapar. Dizini elle
 kopyalarsanız (örn. git checkout) OJS eklentiyi ancak `versions` tablosuna kayıttan sonra
-yükler — yönetici olarak *Web Sitesi Ayarları → Eklentiler* sayfasını bir kez ziyaret
+yükler — yönetici olarak *Web Sitesi → Eklentiler* sayfasını bir kez ziyaret
 etmek bu kaydı oluşturur.
+
+## Eklentiyi güncelleme
+
+*Web Sitesi → Eklentiler* sayfasında **MathJax for OJS** satırını açın, *Güncelle*'yi seçin ve
+aynı hattın yeni paketini yükleyin. Ayarlarınız korunur.
 
 ## Dergide matematik yazımı
 
@@ -113,19 +121,25 @@ korur.
 İki eklenti sürümü birbirinin yerine kullanılamaz. Bir dergiyi OJS 3.3'ten 3.4 ya da 3.5'e
 yükseltirken:
 
-1. OJS'i her zamanki gibi yükseltin.
+1. OJS'i her zamanki gibi yükseltin. 3.3 eklentisi OJS 3.4 ve 3.5'te çalışmaz: 1.1.0.13 ve
+   sonrası orada kapalı kalır ve site çalışmaya devam eder; formüller 2. adıma kadar
+   görüntülenmez. (Eski 1.1.0.12, OJS 3.4'te hâlâ çalışır; OJS 3.5'te yüklenemez ve sunucu
+   hata günlüğüne `Call to undefined function import()` yazılır.)
 2. Eski `plugins/generic/mathJaxRender` dizinini (1.x sürümü) silin ve yerine 2.x paketini
-   kurun (*Yeni Eklenti Yükle* ya da paketteki dizini kopyalayın). OJS 3.5'te 1.x dizini
-   yüklenemez — sunucu hata günlüğüne `Call to undefined function import()` yazılır ve hiçbir
-   formül görüntülenmez. OJS 3.4 hâlâ yükler, ancak onu da değiştirmelisiniz.
+   kurun (*Yeni Bir Eklenti Yükle* ya da paketteki dizini kopyalayın).
 3. Ayarlarınız korunur: veritabanında aynı eklenti adıyla saklanırlar ve geçişten sonra
    değişmeden kaldılar. Ardından OJS veri önbelleklerini temizleyin.
+
+**Yanlış paket mi kuruldu?** Her paket yalnız kendi OJS hattında çalışır; öbür hatta kurulursa
+site ve `tools/upgrade.php check` çalışmaya devam eder. OJS 3.3'te 3.4–3.5 paketi eklenti
+listesinde *MathJax for OJS (wrong package)* adıyla görünür ve hiçbir şey yapmaz; OJS 3.4 ve
+3.5'te 3.3 paketi eklenti listesinde görünmez. Dizini silip doğru paketi kurun.
 
 ## Sorun giderme
 
 - **Ayar değişikliğinden veya etkinleştirmeden sonra formüller görünmüyor:** OJS
   önbelleklerini temizleyin (`cache/t_compile/*` ve `cache/fc-pluginSettings-*.php`) veya
-  *Yönetim → Veri Önbelleğini Temizle / Şablon Önbelleğini Temizle* kullanın.
+  *Yönetim* sayfasındaki veri ve tema/şablon önbelleği düğmelerini kullanın.
 - **Formüllerdeki `<` ve `>` kayboluyor:** OJS, `config.inc.php` içindeki `allowed_html`
   ayarıyla kullanıcı girdisini süzer. Bu eklenti çekirdek süzmeyi güvenlik gereği **aşmaz**.
   Formüllerde `<`/`>` gerekiyorsa TeX makrolarını kullanın (`\lt`, `\gt`) ya da
@@ -141,8 +155,8 @@ yükseltirken:
 
 - **PDF galley kapsam dışıdır.** PDF içindeki matematik zaten PDF'e gömülüdür; MathJax'in
   yapacağı bir şey yoktur.
-- **HTML galley koşulu:** tam metin render'ı için *HTML Article Galley* eklentisinin etkin
-  olması gerekir — enjeksiyon yaptığımız galley dokümanını sunan eklenti odur. Kendi
+- **HTML galley koşulu:** tam metin render'ı için *HTML Article Galley* (Türkçe arayüzde *HTML
+  Makale Dizgisi*) eklentisinin etkin olması gerekir — enjeksiyon yaptığımız galley dokümanını sunan eklenti odur. Kendi
   `</body>` etiketi olan tam dokümanlar da, çıplak parça olarak sunulan galley'ler de
   desteklenir.
 - **Backend render'ı deneyseldir.** MathJax metin düğümlerini kendi elemanlarıyla değiştirirken
